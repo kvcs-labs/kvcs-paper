@@ -2,22 +2,49 @@
 
 ## Current MCP status
 
-The arXiv MCP works for metadata:
+The arXiv MCP is now fully usable with `--storage-path /srv/static/Papers`:
 
-- `search_papers` works.
-- `export_citations` works.
+| Tool                        | Status     | Notes                                                             |
+| --------------------------- | ---------- | ----------------------------------------------------------------- |
+| `search_papers`             | works      | metadata and abstracts                                            |
+| `download_paper`            | works      | fetches the HTML endpoint and stores `<id>.md` + `<id>.meta.json` |
+| `read_paper`                | works      | requires a prior `download_paper`                                 |
+| `get_paper_outline`         | works      | coarse HTML headings; low quality for some papers                 |
+| `list_paper_latex_sections` | works      | best section outline for paper profiles                           |
+| `get_paper_latex_section`   | works      | LaTeX section text, theorem/lemma friendly                        |
+| `get_paper_latex`           | works      | full LaTeX source in chunks                                       |
+| `export_citations`          | works      | BibTeX from authoritative metadata                                |
+| `citation_graph`            | not tested | Semantic Scholar; may rate-limit                                  |
 
-The full-text tools currently fail with a storage error:
+For a paper profile, prefer the LaTeX path:
 
 ```text
-[Errno 13] Permission denied: '/mnt/data'
+download_paper(paper_id)
+list_paper_latex_sections(paper_id)
+get_paper_latex_section(paper_id, section_id)
 ```
 
-`/mnt/data` does not exist and `/mnt` is root-owned. The MCP server is started with
-`--storage-path /mnt/data/Papers`; another process uses the writable
-`/srv/static/Papers`, but tool calls still route to the broken instance.
+The HTML outline can mislabel sections (for example, `ApplyInverseUpdate` instead of a
+real heading, or duplicate `References`). The LaTeX section list is materially better.
 
-Do not treat the MCP as a reliable full-text source until its storage path is fixed.
+## Storage layout
+
+Canonical files stay flat because the MCP resolves exactly `<storage-path>/<id>.md`:
+
+```text
+/srv/static/Papers/
+├── 2210.02534.md
+├── 2210.02534.meta.json
+└── catalog/
+    ├── README.md
+    ├── index.json
+    └── knowledge-graphs/
+        ├── 2210.02534.md -> ../../2210.02534.md
+        └── 2210.02534.meta.json -> ../../2210.02534.meta.json
+```
+
+`catalog/` is a human-facing classification layer. Do not move the canonical files; the
+MCP only globs the storage root.
 
 ## Python fallback
 
@@ -32,6 +59,12 @@ It downloads `https://arxiv.org/pdf/<id>`, extracts page text and the PDF outlin
 `pypdf`, and writes a local JSON artifact. The artifact contains paper text: do not commit
 it unless the paper license and a rights review allow redistribution.
 
+Use the Python path when you need:
+
+- offline or batch processing;
+- PDF metadata and page-level text;
+- a fallback when the MCP storage is unavailable.
+
 Tested on Linux/NixOS:
 
 | Tool                              | Status              | Notes                                                                                   |
@@ -45,9 +78,11 @@ Tested on Linux/NixOS:
 
 ## Recommendation
 
-- Use the MCP for search and BibTeX while it works.
-- Use `arxiv_fetch.py` or `curl` + `pdftotext` for local full-text extraction.
-- Extract to `/tmp` or the app data directory; never commit paper text, PDFs, or derived
-  fixtures without a license review.
+- Use the MCP LaTeX section tools for the paper profile: they preserve section structure
+  and are the best source for theorem/lemma blocks.
+- Use `arxiv_fetch.py` or `curl` + `pdftotext` for offline/batch extraction and as a
+  fallback.
+- Extract to `/tmp` or `references/`; never commit paper text, PDFs, or derived fixtures
+  without a license review.
 - For a real corpus, persist only spans, hashes, and metadata in the repository; keep the
   text in a local content store.
