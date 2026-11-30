@@ -25,7 +25,7 @@
             markdownlint-cli2
             git
             curl
-            poppler_utils
+            poppler-utils
           ];
           shellHook = ''
             echo "KVCS paper profile dev shell: $(python3 --version 2>&1)"
