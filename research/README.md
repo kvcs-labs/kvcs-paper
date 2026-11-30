@@ -144,3 +144,24 @@ uv run --frozen python research/citation_closure_spike.py \
 Current graph: 18 works, 17 citation edges, doctor 0 violations. Incoming depth 2: 6
 nodes / 5 edges; outgoing depth 2: 13 nodes / 12 edges; `as_of=2025-12-31` incoming: 2
 nodes / 1 edge. The export and database are local-only.
+
+## `paper_pipeline.py`
+
+Compound pipeline: constrained section extraction -> paper-level synthesis -> one
+paper-profile repository with both layers. It scores section claims and paper claims
+separately.
+
+```sh
+uv run --frozen python -m research.paper_pipeline \
+  --manifest ../references/paper-cluster/manifest.json \
+  --paper-id 2210.02534 \
+  --db ../references/paper-cluster/pipeline-none.sqlite \
+  --out ../references/paper-cluster/pipeline-none.json \
+  --reasoning-effort none
+```
+
+Current probe on `2210.02534`: section claims 2 extracted / 3 gold / 1 matched
+(precision 0.50, recall 0.33, F1 0.40); paper claims 4 / 4 / 4 (1.00, 1.00, 1.00);
+combined repository 6 assertions, 5 commits, 0 doctor violations. `none` and `low` are
+identical. Paper synthesis recovers abstract-level claims even when section extraction is
+sparse; section-local recall remains the bottleneck.

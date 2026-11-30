@@ -52,7 +52,8 @@ def _build_prompt(paper: Mapping[str, Any], section_claims: Sequence[Mapping[str
     known_entities, _, _ = _known_entities(paper)
     known_lines = "\n".join(f"- {row['label']} ({row['entity_type']})" for row in known_entities)
     claim_lines = "\n".join(
-        f"- {claim['subject_id']} --{claim['predicate']}--> {claim['object_ref']}"
+        f"- {claim.get('subject_id') or claim.get('subject')} "
+        f"--{claim['predicate']}--> {claim.get('object_ref') or claim.get('object')}"
         for claim in section_claims
     )
     predicates = ", ".join(EXTRACTABLE_PREDICATES)
