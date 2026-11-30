@@ -10,6 +10,9 @@ and one mechanical retraction. It reports:
 - document and version counts;
 - authority and valid-time document selection;
 - version-targeted citation projection;
+- document retraction, tombstone, and explicit supersession;
+- claim-level effective intervals;
+- incoming/outgoing citation closure;
 - horizon-bounded projections;
 - a TMS impact set for the retracted citation;
 - doctor status;
@@ -42,15 +45,27 @@ uv run --frozen python research/paper_cluster_spike.py \
 | `2606.15246` | Provenance-enhanced statements and DEC          | epistemic worlds and provenance    |
 
 The current run uses 4 papers, 4 documents, 20 entities, 15 assertions, 5 mentions, and
-5 scopes. `2210.02534` has three version records and `2409.04499` has two (v1 preprint and
-a synthetic v2 published record used only to test authority selection). The citation from
-`2603.18654` targets `docver:arxiv:2409.04499v1@v1`, so the older version remains
-addressable after v2 is selected.
+5 scopes across 9 commits. `2210.02534` has three version records and `2409.04499` has two
+(v1 preprint and a synthetic v2 published record used only to test authority, valid time,
+and supersession). The citation from `2603.18654` targets
+`docver:arxiv:2409.04499v1@v1`, so the older version remains addressable after v2 is
+selected.
 
-Doctor passed, horizon 2 exposed only the first two papers, the retraction impact set
-contained the derived claim, and publication export removed all 21 verbatim quotes.
-`as_of=2025-06-01` selected the v1 preprint; `as_of=2026-06-01` selected the v2 published
-record.
+The lifecycle stage explicitly supersedes `2409` v1 with v2 at `2026-01-01`, and retracts
+the synthetic `2210` v1 record with a tombstone. The citation assertion has
+`effective_from=2026-03-19`, and every paper claim inherits its paper's publication date as
+its claim-level effective interval.
 
-The synthetic v2 is not a bibliographic claim. It exists only to exercise the authority
-and valid-time code paths.
+Doctor passed with 9 commits and 9 horizons. Horizon 2 exposed only the first two papers;
+the retraction impact set contained the derived claim; publication export removed all 21
+verbatim quotes. `as_of=2024-01-01` shows 1 document and 3 assertions,
+`as_of=2025-06-01` shows 2 documents and 7 assertions, and `as_of=2026-07-01` shows all 4
+documents and 15 assertions.
+
+Citation closure: the current-state incoming closure from `2409` v1 is empty because the
+citation assertion is mechanically retracted; the pre-correction and
+`include_retracted_assertions=True` closures both return `2603` v1. The audit outgoing
+closure from `2603` v1 returns `2409` v1.
+
+The synthetic v2 and the retracted v1 are not bibliographic claims. They exist only to
+exercise lifecycle, authority, and valid-time code paths.

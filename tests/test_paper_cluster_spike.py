@@ -25,6 +25,7 @@ def _manifest() -> dict:
                 "title": "Paper A",
                 "authors": ["A"],
                 "year": 2026,
+                "published": "2026-01-01",
                 "license": "CC0-1.0",
                 "sections": [
                     {
@@ -65,6 +66,7 @@ def _manifest() -> dict:
                 "title": "Paper B",
                 "authors": ["B"],
                 "year": 2026,
+                "published": "2026-01-01",
                 "license": "CC0-1.0",
                 "sections": [
                     {
@@ -81,9 +83,11 @@ def _manifest() -> dict:
                 "claims": [
                     {
                         "assertion_id": "claim:b",
-                        "subject_id": "paper:b",
+                        "subject_id": "arxiv:b",
+                        "subject_version": "v1",
                         "predicate": "CITES",
-                        "object_ref": "paper:a",
+                        "object_ref": "arxiv:a",
+                        "object_version": "v1",
                         "epistemic_status": "OBSERVED",
                         "block_id": "b:sec",
                         "quote": "Paper B cites Paper A.",
@@ -94,7 +98,8 @@ def _manifest() -> dict:
         "cross_claims": [
             {
                 "assertion_id": "claim:b:derived",
-                "subject_id": "method:A",
+                "subject_id": "arxiv:b",
+                "subject_version": "v1",
                 "predicate": "DEPENDS_ON",
                 "object_ref": "arxiv:a",
                 "object_version": "v1",
@@ -120,6 +125,27 @@ def _manifest() -> dict:
             "block_id": "b:sec",
             "quote": "Paper B cites Paper A.",
         },
+        "lifecycle": [
+            {
+                "ordinal": 7,
+                "op": "RETRACT_DOCUMENT",
+                "doc_id": "arxiv:a",
+                "version": "v2",
+                "reason": "synthetic tombstone test",
+                "content_removed": False,
+            }
+        ],
+        "citation_queries": [
+            {
+                "name": "incoming_a_v1",
+                "seed": "docver:arxiv:a@v1",
+                "direction": "incoming",
+                "max_depth": 2,
+                "as_of": "2026-07-01",
+                "include_retracted": True,
+                "include_retracted_assertions": True,
+            }
+        ],
     }
 
 
@@ -132,9 +158,14 @@ def test_paper_cluster_spike_reports_horizon_tms_and_publication(tmp_path: Path)
 
     assert report["documents"] == 2
     assert report["document_versions"]["arxiv:a"] == 2
-    assert report["document_selection"]["arxiv:a"] == "docver:arxiv:a@v2"
-    assert report["versioned_citations"] == 1
+    assert report["document_selection"]["arxiv:a"] == "docver:arxiv:a@v1"
+    assert report["versioned_citations"] == 2
     assert report["assertions"] == 3
+    assert report["document_retractions"] == ["docver:arxiv:a@v2"]
+    assert report["citation_closures"]["incoming_a_v1"]["nodes"] == [
+        "docver:arxiv:a@v1",
+        "docver:arxiv:b@v1",
+    ]
     assert report["doctor"]["ok"] is True
     assert report["reopened_profile"] == "papers"
     assert report["horizon_2"]["documents"] == ["arxiv:a", "arxiv:b"]

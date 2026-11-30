@@ -29,6 +29,7 @@ from kvcs_core import (
     KvcsRepository,
     OpKind,
     PremiseKind,
+    citation_closure,
     compute_tms_impact_set,
     export_state,
     project_state,
@@ -98,6 +99,11 @@ def _assertion_op(
     }
     if claim.get("object_version") is not None:
         payload["object_version"] = str(claim["object_version"])
+    if claim.get("subject_version") is not None:
+        payload["subject_version"] = str(claim["subject_version"])
+    for date_field in ("effective_from", "effective_to"):
+        if claim.get(date_field) is not None:
+            payload[date_field] = str(claim[date_field])
     return GraphOp(
         op_kind=OpKind.ADD_ASSERTION,
         scope_id=scope_id,
@@ -211,13 +217,15 @@ def _paper_ops(paper: dict[str, Any]) -> tuple[list[GraphOp], dict[str, str]]:
         )
 
     for claim in paper["claims"]:
+        claim_with_dates = dict(claim)
+        claim_with_dates.setdefault("effective_from", paper.get("published"))
         span = _build_span(
             block_text=block_texts[str(claim["block_id"])],
             doc_id=doc_id,
             block_id=str(claim["block_id"]),
             quote=str(claim["quote"]),
         )
-        ops.append(_assertion_op(claim, scope_id=scope_id, span=span))
+        ops.append(_assertion_op(claim_with_dates, scope_id=scope_id, span=span))
     return ops, block_texts
 
 
@@ -311,11 +319,68 @@ def run(*, manifest_path: Path, db_path: Path, reset: bool = False) -> dict[str,
             message="apply mechanical retraction for TMS impact test",
         )
 
+        for lifecycle in manifest.get("lifecycle", []):
+            lifecycle_op = str(lifecycle["op"])
+            if lifecycle_op == "SUPERSEDE_DOCUMENT":
+                payload: dict[str, Any] = {
+                    "doc_id": str(lifecycle["doc_id"]),
+                    "from_version": str(lifecycle["from_version"]),
+                    "to_version": str(lifecycle["to_version"]),
+                    "reason": str(lifecycle["reason"]),
+                }
+                if lifecycle.get("effective_from") is not None:
+                    payload["effective_from"] = str(lifecycle["effective_from"])
+                op_kind = OpKind.SUPERSEDE_DOCUMENT
+            elif lifecycle_op == "RETRACT_DOCUMENT":
+                payload = {
+                    "doc_id": str(lifecycle["doc_id"]),
+                    "version": str(lifecycle["version"]),
+                    "reason": str(lifecycle["reason"]),
+                    "content_removed": bool(lifecycle.get("content_removed", False)),
+                }
+                op_kind = OpKind.RETRACT_DOCUMENT
+            else:
+                raise ValueError(f"unknown lifecycle op: {lifecycle_op}")
+            _commit(
+                repo,
+                [
+                    GraphOp(
+                        op_kind=op_kind,
+                        scope_id="scope:main",
+                        target_id=str(lifecycle["doc_id"]),
+                        payload=payload,
+                    )
+                ],
+                ordinal=int(lifecycle["ordinal"]),
+                message=f"apply lifecycle {lifecycle_op} to {lifecycle['doc_id']}",
+            )
+
         full = project_state(repo)
         horizon_2 = project_state(repo, max_reveal_ordinal=2)
         horizon_4 = project_state(repo, max_reveal_ordinal=4)
+        as_of_2024 = project_state(repo, as_of="2024-01-01")
         as_of_2025 = project_state(repo, as_of="2025-06-01")
-        as_of_2026 = project_state(repo, as_of="2026-06-01")
+        as_of_2026 = project_state(repo, as_of="2026-07-01")
+        closures: dict[str, Any] = {}
+        for query in manifest.get("citation_queries", []):
+            closure = citation_closure(
+                repo,
+                seed=str(query["seed"]),
+                direction=str(query.get("direction", "incoming")),
+                max_depth=int(query.get("max_depth", 2)),
+                as_of=query.get("as_of"),
+                max_reveal_ordinal=query.get("max_reveal_ordinal"),
+                include_retracted=bool(query.get("include_retracted", False)),
+                include_retracted_assertions=bool(query.get("include_retracted_assertions", False)),
+            )
+            closures[str(query["name"])] = {
+                "seed": closure["seed"],
+                "direction": closure["direction"],
+                "nodes": [node["version_key"] for node in closure["nodes"]],
+                "edges": len(closure["edges"]),
+                "truncated": closure["truncated"],
+                "seed_retracted": closure["seed_retracted"],
+            }
         impact = compute_tms_impact_set(
             repo,
             premise_kind="assertion",
@@ -348,11 +413,27 @@ def run(*, manifest_path: Path, db_path: Path, reset: bool = False) -> dict[str,
                 doc_id: record.get("version_key")
                 for doc_id, record in sorted(full.documents.items())
             },
+            "document_retractions": sorted(full.document_retractions),
+            "document_supersessions": len(full.document_supersessions),
+            "assertions_with_effective_interval": sum(
+                1
+                for assertion in full.assertions.values()
+                if assertion.get("effective_from") or assertion.get("effective_to")
+            ),
+            "as_of_2024": {
+                "documents": {
+                    doc_id: record.get("version_key")
+                    for doc_id, record in sorted(as_of_2024.documents.items())
+                },
+                "assertions": len(as_of_2024.assertions),
+                "state_hash": as_of_2024.state_hash(),
+            },
             "as_of_2025": {
                 "documents": {
                     doc_id: record.get("version_key")
                     for doc_id, record in sorted(as_of_2025.documents.items())
                 },
+                "assertions": len(as_of_2025.assertions),
                 "state_hash": as_of_2025.state_hash(),
             },
             "as_of_2026": {
@@ -360,10 +441,14 @@ def run(*, manifest_path: Path, db_path: Path, reset: bool = False) -> dict[str,
                     doc_id: record.get("version_key")
                     for doc_id, record in sorted(as_of_2026.documents.items())
                 },
+                "assertions": len(as_of_2026.assertions),
                 "state_hash": as_of_2026.state_hash(),
             },
+            "citation_closures": closures,
             "versioned_citations": sum(
-                1 for assertion in full.assertions.values() if assertion.get("object_version_key")
+                1
+                for assertion in full.assertions.values()
+                if assertion.get("object_version_key") or assertion.get("subject_version_key")
             ),
             "tms_impact": {
                 "impacted_ops": len(impact["impacted_op_ids"]),
