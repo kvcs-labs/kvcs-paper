@@ -108,3 +108,39 @@ model extracts section-local definitions, while the gold set includes paper-leve
 dependency claims that are not stated in the selected section text. `low` improved
 precision by returning fewer, more relevant claims; recall stayed limited by missing
 paper-level synthesis.
+
+## `paper_synthesis.py`
+
+Synthesizes paper-level claims from an abstract plus section-level claims. Every quote
+must be an exact substring of the abstract; the script builds a paper-profile repository
+and scores the result against `paper_claims` in the local manifest.
+
+```sh
+uv run --frozen python -m research.paper_synthesis \
+  --manifest ../references/paper-cluster/manifest.json \
+  --paper-id 2210.02534 \
+  --db ../references/paper-cluster/synthesis-none.sqlite \
+  --out ../references/paper-cluster/synthesis-none.json \
+  --reasoning-effort none
+```
+
+Current probe: `none` and `low` both return 4/4 grounded claims, match 4/4 paper-level
+gold claims, and pass doctor. The section-claim input is hand-authored gold, so this
+isolates the synthesis layer, not end-to-end extraction.
+
+## `citation_closure_spike.py`
+
+Builds a citation-only repository from a local OpenAlex export and runs incoming/outgoing
+closure. It registers one document version per work and uses version-targeted `CITES`
+assertions; evidence points to a local bibliographic record line, not paper body text.
+
+```sh
+uv run --frozen python research/citation_closure_spike.py \
+  --graph ../references/citation-closure/openalex-graph.json \
+  --db ../references/citation-closure/closure.sqlite \
+  --out ../references/citation-closure/report.json
+```
+
+Current graph: 18 works, 17 citation edges, doctor 0 violations. Incoming depth 2: 6
+nodes / 5 edges; outgoing depth 2: 13 nodes / 12 edges; `as_of=2025-12-31` incoming: 2
+nodes / 1 edge. The export and database are local-only.
