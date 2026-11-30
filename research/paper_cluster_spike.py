@@ -89,17 +89,20 @@ def _assertion_op(
         )
         for ref in claim.get("premise_refs", [])
     )
+    payload: dict[str, Any] = {
+        "assertion_id": str(claim["assertion_id"]),
+        "subject_id": str(claim["subject_id"]),
+        "predicate": str(claim["predicate"]),
+        "object_ref": str(claim["object_ref"]),
+        "epistemic_status": str(claim["epistemic_status"]),
+    }
+    if claim.get("object_version") is not None:
+        payload["object_version"] = str(claim["object_version"])
     return GraphOp(
         op_kind=OpKind.ADD_ASSERTION,
         scope_id=scope_id,
         target_id=str(claim["assertion_id"]),
-        payload={
-            "assertion_id": str(claim["assertion_id"]),
-            "subject_id": str(claim["subject_id"]),
-            "predicate": str(claim["predicate"]),
-            "object_ref": str(claim["object_ref"]),
-            "epistemic_status": str(claim["epistemic_status"]),
-        },
+        payload=payload,
         evidence=span,
         premise_refs=premise_refs,
     )
@@ -138,6 +141,8 @@ def _paper_ops(paper: dict[str, Any]) -> tuple[list[GraphOp], dict[str, str]]:
                     "doc_id": doc_id,
                     "version": str(version["version"]),
                     "authority": str(version.get("authority", "preprint")),
+                    "effective_from": version.get("effective_from"),
+                    "effective_to": version.get("effective_to"),
                     "content_sha256": _document_hash(paper),
                     "metadata": metadata,
                 },
@@ -309,6 +314,8 @@ def run(*, manifest_path: Path, db_path: Path, reset: bool = False) -> dict[str,
         full = project_state(repo)
         horizon_2 = project_state(repo, max_reveal_ordinal=2)
         horizon_4 = project_state(repo, max_reveal_ordinal=4)
+        as_of_2025 = project_state(repo, as_of="2025-06-01")
+        as_of_2026 = project_state(repo, as_of="2026-06-01")
         impact = compute_tms_impact_set(
             repo,
             premise_kind="assertion",
@@ -337,6 +344,27 @@ def run(*, manifest_path: Path, db_path: Path, reset: bool = False) -> dict[str,
                 "assertions": len(horizon_4.assertions),
             },
             "full_state_hash": full.state_hash(),
+            "document_selection": {
+                doc_id: record.get("version_key")
+                for doc_id, record in sorted(full.documents.items())
+            },
+            "as_of_2025": {
+                "documents": {
+                    doc_id: record.get("version_key")
+                    for doc_id, record in sorted(as_of_2025.documents.items())
+                },
+                "state_hash": as_of_2025.state_hash(),
+            },
+            "as_of_2026": {
+                "documents": {
+                    doc_id: record.get("version_key")
+                    for doc_id, record in sorted(as_of_2026.documents.items())
+                },
+                "state_hash": as_of_2026.state_hash(),
+            },
+            "versioned_citations": sum(
+                1 for assertion in full.assertions.values() if assertion.get("object_version_key")
+            ),
             "tms_impact": {
                 "impacted_ops": len(impact["impacted_op_ids"]),
                 "affected_assertions": sorted(impact["affected_assertion_ids"]),

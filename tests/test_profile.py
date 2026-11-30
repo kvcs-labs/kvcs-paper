@@ -77,3 +77,19 @@ def test_paper_profile_admits_task_and_proposes() -> None:
     assert PAPER_PROFILE.ontology.allows_entity_type("CONCEPT")
     assert PAPER_PROFILE.ontology.allows_predicate("PROPOSES")
     assert PAPER_PROFILE.ontology.allows_predicate("EVALUATES")
+
+
+def test_paper_authority_policy_ranks_and_excludes_retracted() -> None:
+    """Published beats preprint, and a retracted version is never selected."""
+    policy = PAPER_PROFILE.authority_policy
+    assert policy.rank("published") > policy.rank("preprint")
+    assert policy.rank("retracted") < 0
+    selected = policy.select(
+        [
+            {"version": "v1", "authority": "preprint", "effective_from": "2024-01-01"},
+            {"version": "v2", "authority": "published", "effective_from": "2025-01-01"},
+            {"version": "v3", "authority": "retracted", "effective_from": "2026-01-01"},
+        ]
+    )
+    assert selected is not None
+    assert selected["version"] == "v2"

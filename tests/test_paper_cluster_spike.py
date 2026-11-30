@@ -96,7 +96,8 @@ def _manifest() -> dict:
                 "assertion_id": "claim:b:derived",
                 "subject_id": "method:A",
                 "predicate": "DEPENDS_ON",
-                "object_ref": "paper:a",
+                "object_ref": "arxiv:a",
+                "object_version": "v1",
                 "epistemic_status": "INFERRED",
                 "scope_id": "scope:paper:b",
                 "doc_id": "arxiv:b",
@@ -131,6 +132,8 @@ def test_paper_cluster_spike_reports_horizon_tms_and_publication(tmp_path: Path)
 
     assert report["documents"] == 2
     assert report["document_versions"]["arxiv:a"] == 2
+    assert report["document_selection"]["arxiv:a"] == "docver:arxiv:a@v2"
+    assert report["versioned_citations"] == 1
     assert report["assertions"] == 3
     assert report["doctor"]["ok"] is True
     assert report["reopened_profile"] == "papers"

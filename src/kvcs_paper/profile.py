@@ -3,11 +3,52 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Any
+
 from kvcs_core import GenericSplitPolicy, Ontology, Profile, register_profile
+
+PAPER_AUTHORITY_RANKS: Mapping[str, int] = MappingProxyType(
+    {
+        "draft": 0,
+        "preprint": 1,
+        "accepted": 2,
+        "published": 3,
+        "retracted": -1,
+    }
+)
+
+
+@dataclass(frozen=True, slots=True)
+class PaperAuthorityPolicy:
+    """Paper-specific authority ordering with retracted versions excluded."""
+
+    name: str = "paper"
+
+    def rank(self, authority: str | None) -> int:
+        """Return the paper authority rank."""
+        return PAPER_AUTHORITY_RANKS.get(str(authority or "").strip().lower(), 0)
+
+    def select(self, versions: Sequence[Mapping[str, Any]]) -> Mapping[str, Any] | None:
+        """Select the highest-authority non-retracted version."""
+        admissible = [version for version in versions if self.rank(version.get("authority")) >= 0]
+        if not admissible:
+            return None
+        return max(
+            admissible,
+            key=lambda version: (
+                self.rank(version.get("authority")),
+                str(version.get("effective_from") or ""),
+                str(version.get("version") or ""),
+            ),
+        )
+
 
 PAPER_PROFILE = Profile(
     profile_id="papers",
-    profile_version="1",
+    profile_version="2",
     ontology=Ontology(
         entity_types=frozenset(
             {
@@ -51,6 +92,7 @@ PAPER_PROFILE = Profile(
         default_evidence_kind="paper",
     ),
     split_policy=GenericSplitPolicy(),
+    authority_policy=PaperAuthorityPolicy(),
 )
 
 
