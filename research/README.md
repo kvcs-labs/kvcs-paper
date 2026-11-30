@@ -69,3 +69,42 @@ closure from `2603` v1 returns `2409` v1.
 
 The synthetic v2 and the retracted v1 are not bibliographic claims. They exist only to
 exercise lifecycle, authority, and valid-time code paths.
+
+## LLM extraction prototype
+
+`paper_extraction.py` asks an OpenRouter model for relation claims from one paper
+section, rejects every claim whose quote is not an exact substring, builds a paper-profile
+KVCS repository from the grounded claims, and compares the result with hand-authored gold
+claims.
+
+```sh
+cd kvcs-paper
+export KVCS_LLM_PROVIDER=openrouter
+export KVCS_LLM_API_KEY_ENV=OPENROUTER_API_KEY
+export KVCS_LLM_MODEL_ID=deepseek/deepseek-v4.1-flash-1017
+export KVCS_LLM_MODEL_FALLBACK=deepseek/deepseek-v4.1-flash-1017
+export KVCS_LLM_REASONING_EFFORT=low
+export KVCS_LLM_WIRE_FORMAT=openrouter
+
+uv run --frozen python research/paper_extraction.py \
+  --manifest ../references/paper-cluster/manifest.json \
+  --paper-id 2210.02534 \
+  --db ../references/paper-cluster/extraction-2210.sqlite \
+  --out ../references/paper-cluster/extraction-2210-report.json \
+  --section-limit 2
+```
+
+### Probe result
+
+Two sections of `2210.02534`, non-batch DeepSeek V4.1 Flash:
+
+| Reasoning | Grounded / returned | Gold matches | Precision | Recall | F1 | Doctor |
+|---|---|---|---|---|---|---|
+| `none` | 4 / 4 | 1 / 3 | 0.25 | 0.33 | 0.29 | 4 commits, 0 violations |
+| `low` | 2 / 2 | 1 / 3 | 0.50 | 0.33 | 0.40 | 4 commits, 0 violations |
+
+All returned claims passed exact quote grounding and doctor. The gap is semantic: the
+model extracts section-local definitions, while the gold set includes paper-level
+dependency claims that are not stated in the selected section text. `low` improved
+precision by returning fewer, more relevant claims; recall stayed limited by missing
+paper-level synthesis.
