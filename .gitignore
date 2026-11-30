@@ -9,3 +9,5 @@ build/
 coverage/
 .carryctx/config.local.toml
 .worktrees/
+.envrc.local
+.env

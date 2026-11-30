@@ -28,6 +28,11 @@ uv sync
 just check
 ```
 
+`.envrc` selects OpenRouter `deepseek/deepseek-v4.1-flash-1017` with reasoning `none`.
+The `:batch` variant is not callable on `/chat/completions`; the client falls back to the
+base model when it is configured. Keep `OPENROUTER_API_KEY` in the shell or in a
+gitignored `.envrc.local`.
+
 Fetch a paper locally (PEP 723; `uv` supplies `pypdf`):
 
 ```sh
