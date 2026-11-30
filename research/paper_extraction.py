@@ -91,12 +91,20 @@ def _known_entities(
         type_map[entity_id] = entity_type
         for alias in labels:
             alias_map[_normalize_label(str(alias))] = entity_id
-    alias_map[_normalize_label(str(paper["title"]))] = f"paper:{paper['paper_id']}"
-    type_map[f"paper:{paper['paper_id']}"] = "PAPER"
+    paper_entity = next(
+        (
+            str(entity["entity_id"])
+            for entity in paper.get("entities", [])
+            if str(entity.get("entity_type")) == "PAPER"
+        ),
+        f"paper:{paper['paper_id']}",
+    )
+    alias_map[_normalize_label(str(paper["title"]))] = paper_entity
+    type_map[paper_entity] = "PAPER"
     rows.append(
         {
             "label": str(paper["title"]),
-            "entity_id": f"paper:{paper['paper_id']}",
+            "entity_id": paper_entity,
             "entity_type": "PAPER",
         }
     )
@@ -268,11 +276,13 @@ def _build_repo(
     alias_map: Mapping[str, str],
     type_map: Mapping[str, str],
     db_path: Path,
+    content_sections: Sequence[Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Build a paper-profile repository from grounded claims and audit it."""
     register()
     doc_id = str(paper["doc_id"])
-    content_sha = sha256_hex("".join(str(section["text"]) for section in sections))
+    content_source = content_sections if content_sections is not None else sections
+    content_sha = sha256_hex("".join(str(section["text"]) for section in content_source))
     block_texts = {str(section["block_id"]): str(section["text"]) for section in sections}
     seen_entities: set[str] = set()
     with KvcsRepository.init(
