@@ -69,3 +69,11 @@ def test_paper_profile_registers_and_commits_a_theorem(tmp_path: Path) -> None:
 
     with KvcsRepository.open(db_path) as reopened:
         assert reopened.profile.profile_id == "papers"
+
+
+def test_paper_profile_admits_task_and_proposes() -> None:
+    """The paper ontology admits task entities and proposal predicates."""
+    assert PAPER_PROFILE.ontology.allows_entity_type("TASK")
+    assert PAPER_PROFILE.ontology.allows_entity_type("CONCEPT")
+    assert PAPER_PROFILE.ontology.allows_predicate("PROPOSES")
+    assert PAPER_PROFILE.ontology.allows_predicate("EVALUATES")

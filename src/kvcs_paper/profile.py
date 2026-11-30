@@ -22,6 +22,9 @@ PAPER_PROFILE = Profile(
                 "CITATION",
                 "AUTHOR",
                 "VENUE",
+                "CONCEPT",
+                "TASK",
+                "CLAIM",
             }
         ),
         scope_kinds=frozenset({"main", "section", "appendix", "ref"}),
@@ -35,6 +38,13 @@ PAPER_PROFILE = Profile(
                 "IMPROVES",
                 "CONTRADICTS",
                 "IDENTIFIES_GAP_IN",
+                "PROPOSES",
+                "IMPLEMENTS",
+                "EVALUATES",
+                "EXTENDS",
+                "USES",
+                "SUPERSEDES",
+                "RETRACTS",
             }
         ),
         default_entity_type="PAPER",
