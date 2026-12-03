@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Paper-level synthesis probe: turn section claims into grounded paper claims.
 
 The probe isolates one question: given an abstract and a set of section-level claims, can a

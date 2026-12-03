@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Synthetic end-to-end test for the paper-cluster research script."""
 
 from __future__ import annotations

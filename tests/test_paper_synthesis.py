@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Synthetic test for the paper-level synthesis probe."""
 
 from __future__ import annotations

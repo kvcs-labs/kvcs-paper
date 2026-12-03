@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Tests for the constrained paper extraction prototype."""
 
 from __future__ import annotations

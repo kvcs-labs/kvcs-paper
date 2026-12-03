@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Synthetic test for the OpenAlex citation-closure spike."""
 
 from __future__ import annotations

@@ -2,7 +2,7 @@
 
 ## Current MCP status
 
-The arXiv MCP is now fully usable with `--storage-path /srv/static/Papers`:
+The arXiv MCP is now fully usable with `--storage-path $ARXIV_STORAGE_PATH`:
 
 | Tool                        | Status     | Notes                                                             |
 | --------------------------- | ---------- | ----------------------------------------------------------------- |
@@ -32,7 +32,7 @@ real heading, or duplicate `References`). The LaTeX section list is materially b
 Canonical files stay flat because the MCP resolves exactly `<storage-path>/<id>.md`:
 
 ```text
-/srv/static/Papers/
+$ARXIV_STORAGE_PATH/
 ├── 2210.02534.md
 ├── 2210.02534.meta.json
 └── catalog/

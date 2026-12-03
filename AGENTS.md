@@ -3,14 +3,14 @@
 ## Scope
 
 - This repository is the paper domain profile for KVCS.
-- It depends on `kvcs-core` at a pinned revision or registry release.
-- It must not modify or import product code from Mixu.
+- It depends on `kvcs` at a pinned revision or registry release.
+- It must not modify or import product code from downstream product repositories.
 - Workspace rules in `../AGENTS.md` apply.
 
 ## Non-negotiables
 
 1. No paper PDFs, full text, extracted fixtures, or user data in Git.
-2. Local references live in `/srv/work/programming/kvcs-workspace/references/`.
+2. Local references live in `$KVCS_REFERENCES_DIR/`.
 3. Every committed artifact reduces a source to metadata, spans, and hashes.
 4. License and provenance are recorded before a derived artifact is published.
 5. arXiv ingestion is a local tool, not a runtime dependency of the kernel.

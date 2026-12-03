@@ -1,47 +1,31 @@
 # kvcs-paper
 
-Paper domain profile for KVCS.
+**Domain profile for evolving scientific papers, versioned citations, and retractions.**
 
-The kernel lives in `../kvcs`. This repository owns the paper ontology, document and
-authority policy, arXiv ingestion, and paper-specific corpus adapters. The dependency
-direction is one-way: `kvcs-paper -> kvcs-core`.
+Core Kernel: [`kvcs`](https://github.com/kvcs-labs/kvcs) · Portal: [kvcs.xuepoo.xyz](https://kvcs.xuepoo.xyz)
 
-## Status
+<p align="center">
+  <img src="https://cdn.xuepoo.xyz/kvcs/01-kvcs-architecture.svg" alt="KVCS architecture with external domain profiles" width="100%">
+</p>
 
-Skeleton. The kernel-level paper profile test lives in
-`kvcs/tests/test_paper_profile_e2e.py`. This repository will hold the production profile,
-authority rules, and paper-specific normalization.
+`kvcs-paper` layers a scientific ontology (`PAPER`, `CLAIM`, `DATASET`, `METHOD`, `METRIC`, `RESULT`), publication authority policies (`published > accepted > preprint > draft`), versioned citation targets, and compound extraction pipelines strictly on top of [`kvcs`](https://github.com/kvcs-labs/kvcs) without leaking domain concepts into the kernel.
 
-## Layout
+## Layout & Quick Start
 
 ```text
-src/kvcs_paper/   # paper ontology, document policy, ingestion adapters
-tests/            # profile and ingestion tests
-tools/            # local arXiv fetch tooling
+src/kvcs_paper/   # paper ontology, authority policy, ingestion adapters
+research/         # extraction, synthesis, and citation-closure pipelines
+tests/            # synthetic profile and closure tests
+tools/            # local metadata and arXiv fetch utilities
 ```
 
-## Quick start
-
 ```sh
-direnv allow   # or: nix develop
 uv sync
 just check
 ```
 
-`.envrc` selects OpenRouter `deepseek/deepseek-v4.1-flash-1017` with reasoning `none`.
-The `:batch` variant is not callable on `/chat/completions`; the client falls back to the
-base model when it is configured. Keep `OPENROUTER_API_KEY` in the shell or in a
-gitignored `.envrc.local`.
-
-Fetch a paper locally (PEP 723; `uv` supplies `pypdf`):
-
-```sh
-uv run tools/arxiv_fetch.py 2210.02534 --out /srv/work/programming/kvcs-workspace/references/papers/2210.02534/fixture.json
-```
-
-Do not commit paper PDFs or extracted full text. See
-`/srv/work/programming/kvcs-workspace/references/README.md`.
+Keep raw paper PDFs and full extracted text in local gitignored workspace storage; only synthetic fixtures, metadata, span coordinates, and hashes belong in Git.
 
 ## License
 
-License decision pending. All rights reserved until a decision record changes that status.
+Intended open-source release under **Apache-2.0** (see `0001-scope-and-license.md` in `kvcs-docs`).

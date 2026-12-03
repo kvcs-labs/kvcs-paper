@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Compound paper pipeline: section extraction -> paper-level synthesis -> audit.
 
 This is the first end-to-end probe that does not feed hand-authored section claims into

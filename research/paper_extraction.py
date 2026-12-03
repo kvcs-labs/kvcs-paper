@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Constrained LLM extraction for one paper section, grounded in exact quotes.
 
 The script is an evaluation prototype, not a production extractor. It asks an

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Paper domain profile package."""
 
 from kvcs_paper.profile import PAPER_PROFILE, register

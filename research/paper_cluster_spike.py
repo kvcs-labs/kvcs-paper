@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Build and query a local paper-cluster KVCS repository.
 
 The script reads a local manifest (never committed) that contains paper metadata, short

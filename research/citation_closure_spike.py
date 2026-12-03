@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Build a citation-closure repository from a local OpenAlex graph export.
 
 The graph export is produced outside the repository (OpenAlex API, local-only) and has

@@ -21,7 +21,7 @@ wheels = [
 ]
 
 [[package]]
-name = "kvcs-core"
+name = "kvcs"
 version = "0.1.0"
 source = { editable = "../kvcs" }
 
@@ -38,7 +38,7 @@ name = "kvcs-paper"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "kvcs-core" },
+    { name = "kvcs" },
 ]
 
 [package.dev-dependencies]
@@ -48,7 +48,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "kvcs-core", editable = "../kvcs" }]
+requires-dist = [{ name = "kvcs", editable = "../kvcs" }]
 
 [package.metadata.requires-dev]
 dev = [

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: Apache-2.0
 """Paper domain profile for the KVCS kernel."""
 
 from __future__ import annotations

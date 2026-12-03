@@ -4,7 +4,7 @@
 
 | Package   | Version    | License      | Purpose                                              |
 | --------- | ---------- | ------------ | ---------------------------------------------------- |
-| kvcs-core | local path | proprietary  | KVCS kernel                                          |
+| kvcs      | local path | Apache-2.0   | KVCS kernel                                          |
 | pypdf     | >=7.2      | BSD-3-Clause | arXiv fetch tool (PEP 723, not a project dependency) |
 
 ## Development
