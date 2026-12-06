@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 403" width="1060" height="403" role="img" aria-labelledby="title desc">
+<title id="title">KVCS Python/SQLite research architecture</title><desc id="desc">Source spans ground appended operations in the SQLite commit DAG. Queries project state at the requested revision and cutoffs; QCCE selects evidence before answer synthesis.</desc>
+<rect width="1060" height="403" fill="#ffffff"/>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" viewBox="0 0 8 8" refX="7.5" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#56666c"/></marker></defs>
+<g font-family="DejaVu Sans, Arial, sans-serif" font-size="19" fill="#20292c">
+<text x="26" y="34" font-size="19" text-anchor="start" font-weight="700">(a) Record and audit evidence</text>
+<rect x="26" y="58" width="250" height="90" rx="4" fill="#e7eef3" stroke="#56666c" stroke-width="1.4"/>
+<text x="151.0" y="99.0" font-size="19" text-anchor="middle" font-weight="700">Source passages</text>
+<text x="151.0" y="121.0" font-size="17" text-anchor="middle">Exact spans and hashes</text>
+<rect x="390" y="58" width="280" height="90" rx="4" fill="#e7eef3" stroke="#56666c" stroke-width="1.4"/>
+<text x="530.0" y="88.0" font-size="19" text-anchor="middle" font-weight="700">SQLite commit DAG</text>
+<text x="530.0" y="110.0" font-size="17" text-anchor="middle">Append operations</text>
+<text x="530.0" y="132.0" font-size="17" text-anchor="middle">and corrections</text>
+<rect x="784" y="58" width="250" height="90" rx="4" fill="#ffffff" stroke="#56666c" stroke-width="1.4"/>
+<text x="909.0" y="88.0" font-size="19" text-anchor="middle" font-weight="700">Structural audit</text>
+<text x="909.0" y="110.0" font-size="17" text-anchor="middle">Check ledger integrity</text>
+<text x="909.0" y="132.0" font-size="17" text-anchor="middle">No model calls</text>
+<path d="M276 103H390" fill="none" stroke="#56666c" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M670 103H784" fill="none" stroke="#56666c" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="6 5"/>
+<path d="M26 182H1034" fill="none" stroke="#d5dde0" stroke-width="1.5"/>
+<text x="26" y="221" font-size="19" text-anchor="start" font-weight="700">(b) Select evidence for an answer</text>
+<rect x="26" y="246" width="250" height="90" rx="4" fill="#e7eef3" stroke="#56666c" stroke-width="1.4"/>
+<text x="151.0" y="276.0" font-size="19" text-anchor="middle" font-weight="700">Compiled query</text>
+<text x="151.0" y="298.0" font-size="17" text-anchor="middle">Revision, disclosure cutoff</text>
+<text x="151.0" y="320.0" font-size="17" text-anchor="middle">and valid time</text>
+<rect x="390" y="246" width="280" height="90" rx="4" fill="#e6eee5" stroke="#56666c" stroke-width="1.4"/>
+<text x="530.0" y="276.0" font-size="19" text-anchor="middle" font-weight="700">Project and select</text>
+<text x="530.0" y="298.0" font-size="17" text-anchor="middle">Apply dependency rules</text>
+<text x="530.0" y="320.0" font-size="17" text-anchor="middle">Build the evidence bundle</text>
+<rect x="784" y="246" width="250" height="90" rx="4" fill="#f7eedb" stroke="#56666c" stroke-width="1.4"/>
+<text x="909.0" y="276.0" font-size="19" text-anchor="middle" font-weight="700">Answer synthesis</text>
+<text x="909.0" y="298.0" font-size="17" text-anchor="middle">Model receives the bundle</text>
+<text x="909.0" y="320.0" font-size="17" text-anchor="middle">and returns citations</text>
+<path d="M530 148V246" fill="none" stroke="#56666c" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M276 291H390" fill="none" stroke="#56666c" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M670 291H784" fill="none" stroke="#56666c" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="26" y="378" font-size="17" text-anchor="start">Research implementation: Python/SQLite with QCCE; the dashed arrow denotes a separate audit.</text>
+</g>
+</svg>
