@@ -2,6 +2,35 @@
 
 This directory contains reproducible local experiments for the paper profile.
 
+## Paired synthesis benchmark
+
+`paper_benchmark.py` compares the same synthesis prompt under two conditions:
+abstract only, and the same abstract plus model-extracted section triples. Both arms
+must anchor their paper-level predictions in the abstract. Section scoring matches
+normalized triples within the selected block; paper scoring uses the same reference
+triples in both arms. Reference labels and scoring aliases never enter prompts.
+
+The local development fixture contains five papers (`2210.02534`, `2409.04499`,
+`2603.18654`, `2606.15246`, `2603.17244`), three curated section excerpts each,
+15 section reference claims, and 11 paper reference claims. It is neither exhaustive
+nor held out. Exact quote matching confirms a source location, not semantic entailment;
+unmatched predictions can include legitimate claims absent from the reference labels.
+This comparison measures the marginal value of section context for abstract-grounded
+synthesis, not the value of KVCS versioning or its performance against RAG.
+
+From the repository root, validate the fixture offline before inference:
+
+```sh
+uv run --frozen python -m research.paper_benchmark \
+  --manifest "$MANIFEST" --sha256 "$FROZEN_SHA256"
+```
+
+Add `--run --out "$REPORT" --reasoning-effort none` to explicitly use the configured
+model. Use an output path that does not yet exist. One full run plans 25 logical calls;
+transport retries can issue additional requests. Reports separate call errors, rejected
+claims, and valid empty responses, and include both all-paper and complete-pair micro
+metrics. The local fixture and report belong under `references/`, outside Git.
+
 ## `paper_cluster_spike.py`
 
 Builds a KVCS repository from a local manifest of papers, sections, claims, citations,
