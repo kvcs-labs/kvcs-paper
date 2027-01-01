@@ -40,7 +40,7 @@ jobs:
           repository: kvcs-labs/kvcs
           path: kvcs
           token: ${{ secrets.KVCS_REPO_TOKEN || github.token }}
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           working-directory: kvcs-paper
